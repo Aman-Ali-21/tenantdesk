@@ -8,12 +8,26 @@ const appEnv = z.enum(["local", "preview", "production"]);
 const postgresUrl = z.url({ protocol: /^postgres(ql)?$/, error: "must be a postgres:// URL" });
 const redisUrl = z.url({ protocol: /^rediss?$/, error: "must be a redis:// or rediss:// URL" });
 
+const smtpUrl = z.url({ protocol: /^smtps?$/, error: "must be an smtp:// or smtps:// URL" });
+// One plain address, or a name followed by one address in angle brackets.
+const emailFrom = z
+  .string()
+  .regex(/^(?:[^\r\n<>,"@]+ <[^\s<>,"@]+@[^\s<>,"@]+>|[^\s<>,"@]+@[^\s<>,"@]+)$/, {
+    error: "must look like: Name <address@example.com>",
+  });
+
 /** Web and worker. They never receive the owner or admin database URLs. */
 const envSchema = z.object({
   APP_ENV: appEnv,
   LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),
   DATABASE_URL: postgresUrl,
   REDIS_URL: redisUrl,
+});
+
+/** Only the worker sends emails, so only it receives the mail server's credentials. */
+const workerEnvSchema = envSchema.extend({
+  SMTP_URL: smtpUrl,
+  EMAIL_FROM: emailFrom,
 });
 
 const migrationEnvSchema = z.object({
@@ -29,6 +43,7 @@ const setupEnvSchema = z.object({
 });
 
 export type Env = z.infer<typeof envSchema>;
+export type WorkerEnv = z.infer<typeof workerEnvSchema>;
 type EnvSource = Record<string, string | undefined>;
 
 export class EnvValidationError extends Error {
@@ -59,6 +74,7 @@ function localPasswordProblems(env: { APP_ENV: string }): string[] {
 }
 
 export const parseEnv = (source: EnvSource) => parseWith(envSchema, source);
+export const parseWorkerEnv = (source: EnvSource) => parseWith(workerEnvSchema, source);
 export const parseMigrationEnv = (source: EnvSource) => parseWith(migrationEnvSchema, source);
 export const parseSetupEnv = (source: EnvSource) => parseWith(setupEnvSchema, source);
 

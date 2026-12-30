@@ -48,6 +48,8 @@ describe("system worker", () => {
         APP_ENV: "local",
         DATABASE_URL: "postgres://unused:unused@127.0.0.1:1/unused",
         REDIS_URL: container.getConnectionUrl(),
+        SMTP_URL: "smtp://127.0.0.1:1",
+        EMAIL_FROM: "no-reply@example.com",
       },
     });
     let output = "";

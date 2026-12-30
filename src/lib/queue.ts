@@ -4,7 +4,7 @@ import { z } from "zod";
 
 export const SYSTEM_QUEUE = "system";
 
-/** Proves that jobs reach the worker. Product queues arrive with the features that need them. */
+/** Proves that jobs reach the worker. Each module that needs a queue has its own. */
 export const pingPayloadSchema = z.object({ requestId: z.string().min(1) });
 export type PingPayload = z.infer<typeof pingPayloadSchema>;
 export type PingResult = { pid: number };
