@@ -1,6 +1,6 @@
 # TenantDesk: Phase 0 plan
 
-Status: approved by Aman on 2026-12-29. **T1 to T7 are done. T8 (deploy) is next** and needs a host (D2).
+Status: approved by Aman on 2026-12-29. **T1 to T7 and T9 are done. T8 (deploy) is postponed** by Aman until the end of the project. Phase 1 is next and needs its own plan.
 Source: *Project 1: Multi-tenant AI Support Desk, Build Guide* ("the guide"). Versions checked on 2026-12-29.
 
 ## 1. Goal
@@ -21,14 +21,14 @@ Phase 0 passes when all of these are true:
 | A4 | The app connects as a database role that is not owner or superuser and cannot bypass row-level security | Integration test that queries `pg_roles` |
 | A5 | A missing or invalid environment variable stops startup and names the variable without printing its value | Unit test |
 | A6 | Lint, typecheck, unit, integration, build and end-to-end tests pass in CI | Green pull request |
-| A7 | The web and worker containers run on the chosen host | Hosted health check; needs decision D2 |
+| A7 | The web and worker containers run on the chosen host | **Not met.** Postponed with T8 |
 
 ## 2. Decisions needed from Aman
 
 | # | Question | Recommendation |
 |---|---|---|
 | D1 | **Decided: Docker Desktop, installed 2026-12-29.** Originally: how will Docker run on this PC? The PC has 7.9 GB RAM, 20.5 GB free disk, and WSL 2 with Ubuntu. | Docker Desktop, because Testcontainers can then run directly from Windows. Memory and disk are tight, so free some disk first. Alternative: Docker Engine inside Ubuntu, which is lighter but means working inside WSL. |
-| D2 | **Where will it be deployed?** The worker must run continuously, so a host that only runs short-lived functions is not enough. | One host that runs containers, using the same image for web and worker. Current prices and free limits still need checking before choosing. |
+| D2 | **Postponed, 2026-12-30: deploy at the end.** The worker must run continuously, so a host that only runs short-lived functions is not enough. | One host that runs containers, using the same image for web and worker. Compare prices again when deploying. |
 | D3 | **Decided:** [Aman-Ali-21/tenantdesk](https://github.com/Aman-Ali-21/tenantdesk), public. | `gh` is not installed, so Aman opens pull requests from a link. |
 
 T1 and T2 need none of these. T3 to T6 need D1, T7 needs D3 and T8 needs D2.
@@ -79,7 +79,7 @@ One issue, short branch and squash-merged pull request each. For each task: writ
 
 T2 comes before T3 to T5 because they depend on it. T6 needs T3 to T5.
 
-**Not in Phase 0:** auth, tenant tables, row-level security policies, file storage, AI providers, shadcn/ui components and Sentry. Each arrives with the first phase that uses it. Sentry should be in place by Phase 3, the first public release.
+**Not in Phase 0:** auth, tenant tables, row-level security policies, file storage, AI providers, shadcn/ui components and Sentry. Each arrives with the first phase that uses it. Sentry should be in place before the first public release.
 
 ## 6. Gaps in the guide
 
