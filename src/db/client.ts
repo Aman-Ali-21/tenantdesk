@@ -8,10 +8,13 @@ const MAX_CONNECTIONS = 10;
 const CONNECT_TIMEOUT_MS = 5_000;
 const QUERY_TIMEOUT_MS = 10_000;
 
-export function createDatabase(url: string, options: { onIdleError: (error: Error) => void }) {
+export function createDatabase(
+  url: string,
+  options: { onIdleError: (error: Error) => void; maxConnections?: number },
+) {
   const pool = new Pool({
     connectionString: url,
-    max: MAX_CONNECTIONS,
+    max: options.maxConnections ?? MAX_CONNECTIONS,
     connectionTimeoutMillis: CONNECT_TIMEOUT_MS,
     statement_timeout: QUERY_TIMEOUT_MS,
   });
