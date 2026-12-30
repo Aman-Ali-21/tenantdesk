@@ -4,7 +4,7 @@
 
 A multi-tenant AI support desk. A company uploads its documents, customers chat with an AI that answers only from those documents with citations, and unsure cases go to a human.
 
-**Status:** Phase 0, project setup. No product features yet.
+**Status:** the foundation is ready (Phase 0). There are no product features yet, and it is not deployed.
 
 ## Run everything
 
@@ -67,4 +67,6 @@ Web and worker connect as `tenantdesk_app`, which owns no tables and cannot bypa
 ## Docs
 
 - [Build guide](docs/BUILD_GUIDE.md): requirements and standards
-- [Plan](docs/PLAN.md): current phase, tasks and open decisions
+- [Architecture](docs/ARCHITECTURE.md): how it works today
+- [Decision records](docs/adr/): why it is built this way
+- [Phase 0 plan](docs/PLAN.md) and [Phase 1 plan](docs/PLAN-PHASE-1.md): tasks and open decisions
