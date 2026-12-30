@@ -1,5 +1,7 @@
 # TenantDesk
 
+[![CI](https://github.com/Aman-Ali-21/tenantdesk/actions/workflows/ci.yml/badge.svg)](https://github.com/Aman-Ali-21/tenantdesk/actions/workflows/ci.yml)
+
 A multi-tenant AI support desk. A company uploads its documents, customers chat with an AI that answers only from those documents with citations, and unsure cases go to a human.
 
 **Status:** Phase 0, project setup. No product features yet.
@@ -45,6 +47,10 @@ pnpm build
 ```
 
 Integration tests start their own temporary Postgres and Redis in Docker.
+
+Browser tests (`pnpm test:e2e`) need the app running first. Install their browser once with `pnpm exec playwright install --only-shell chromium`, and set `E2E_BASE_URL` if the app is not on port 3000.
+
+CI runs all of these on every pull request, plus dependency and secret scans.
 
 ## Database
 
