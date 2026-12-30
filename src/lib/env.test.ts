@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EnvValidationError, parseEnv } from "./env";
+import { EnvValidationError, parseEnv, parseWorkerEnv } from "./env";
 
 const valid = {
   APP_ENV: "production",
@@ -54,5 +54,33 @@ describe("parseEnv", () => {
     expect(message).toContain(name);
     expect(message).not.toContain("tenantdesk_local");
     expect(() => parseEnv({ ...valid, APP_ENV: "local", [name]: local })).not.toThrow();
+  });
+});
+
+describe("parseWorkerEnv", () => {
+  const worker = {
+    ...valid,
+    SMTP_URL: "smtps://user:pass@mail.example.com",
+    EMAIL_FROM: "TenantDesk <no-reply@example.com>",
+  };
+
+  it("adds the email settings", () => {
+    expect(parseWorkerEnv(worker)).toEqual({ ...worker, LOG_LEVEL: "info" });
+    expect(() => parseWorkerEnv({ ...worker, EMAIL_FROM: "no-reply@example.com" })).not.toThrow();
+  });
+
+  it.each([
+    ["SMTP_URL", undefined],
+    ["SMTP_URL", "https://mail.example.com"],
+    ["EMAIL_FROM", undefined],
+    ["EMAIL_FROM", "TenantDesk"],
+    ["EMAIL_FROM", "A <a@example.com>, B <b@example.com>"],
+    ["EMAIL_FROM", "a@example.com\r\nBcc: b@example.com"],
+  ])("rejects %s when it is %j", (name, value) => {
+    expect(() => parseWorkerEnv({ ...worker, [name]: value })).toThrow(name);
+  });
+
+  it("keeps mail server credentials out of the web process", () => {
+    expect(parseEnv(worker)).not.toHaveProperty("SMTP_URL");
   });
 });

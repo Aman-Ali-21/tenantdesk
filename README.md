@@ -14,16 +14,16 @@ Needs only Docker:
 docker compose up --build
 ```
 
-Then open http://localhost:3000. This starts Postgres, Redis, the web app and the worker, after creating the database roles and applying migrations. If port 3000 is busy, set `WEB_PORT`. `docker compose down` stops everything and keeps the data.
+Then open http://localhost:3000. Emails are not delivered: they appear in a test inbox at http://localhost:8025. This starts Postgres, Redis, the inbox, the web app and the worker, after creating the database roles and applying migrations. If port 3000 is busy, set `WEB_PORT`. `docker compose down` stops everything and keeps the data.
 
 ## Develop
 
-Needs Node 24, pnpm 12 and Docker. Only Postgres and Redis run in Docker, which is lighter and reloads code as you edit:
+Needs Node 24, pnpm 12 and Docker. Only Postgres, Redis and the test inbox run in Docker, which is lighter and reloads code as you edit:
 
 ```
 pnpm install
 cp .env.example .env
-docker compose up --detach --wait postgres redis
+docker compose up --detach --wait postgres redis mailpit
 pnpm db:setup
 pnpm db:migrate
 pnpm dev
@@ -46,7 +46,7 @@ pnpm test:integration
 pnpm build
 ```
 
-Integration tests start their own temporary Postgres and Redis in Docker.
+Integration tests start their own temporary Postgres, Redis and mail server in Docker.
 
 Browser tests (`pnpm test:e2e`) need the app running first. Install their browser once with `pnpm exec playwright install --only-shell chromium`, and set `E2E_BASE_URL` if the app is not on port 3000.
 

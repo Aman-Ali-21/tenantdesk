@@ -8,11 +8,12 @@ flowchart LR
   web -->|tenantdesk_app| postgres[(Postgres + pgvector)]
   web -->|adds jobs| redis[(Redis)]
   redis -->|delivers jobs| worker[Worker]
+  worker -->|SMTP| mail[Mail server, or Mailpit locally]
   setup[Setup, runs once] -->|administrator| postgres
   migrate[Migrate, runs once] -->|tenantdesk_owner| postgres
 ```
 
-The worker is given the `tenantdesk_app` database URL but does not query Postgres yet. No product code adds jobs yet either: one `ping` job proves that the path works. File storage and the AI provider arrive in Phases 2 and 3.
+The worker is given the `tenantdesk_app` database URL but does not query Postgres yet. It can send emails, but no product code adds jobs yet. File storage and the AI provider arrive in Phases 2 and 3.
 
 ## Processes
 
@@ -27,7 +28,7 @@ Start order in Docker Compose: Postgres is healthy, setup creates the roles, mig
 | `src/app` | Pages and routes | Routes stay thin: authenticate, validate, call a service, map errors |
 | `src/modules` | Business logic, one folder per area | Each module exposes a service |
 | `src/db` | Schema, migrations, roles, connection, tenant transactions | Only `client.ts` creates the app's connection pool |
-| `src/lib` | Environment, logging, errors, Redis, queue | No business logic |
+| `src/lib` | Environment, logging, errors, Redis, system queue | No business logic |
 | `src/worker` | Job processing | Payloads are validated again before use |
 
 ## Behaviour worth knowing
@@ -44,7 +45,13 @@ Start order in Docker Compose: Postgres is healthy, setup creates the roles, mig
 
 **Redis.** Web and worker need opposite behaviour in an outage. Web requests fail quickly. The worker waits and reconnects. That is why `src/lib/redis.ts` has two ways to connect.
 
-**Jobs.** A failed job is tried up to 3 times with growing delays. An invalid payload fails at once, because retrying cannot fix it. On shutdown the worker takes no new jobs and has 25 seconds to finish its current ones. A job may run more than once, so every processor must be safe to repeat.
+**Email.** Only the worker sends emails, and only it has the mail server's credentials. Outside local development the connection must be encrypted. Emails contain secret links, so:
+
+- A job is deleted from Redis once the email is sent or finally fails, after 6 attempts over about five minutes. Nothing records the address or the link in the log.
+- Redis also keeps a history file on disk, where a deleted job remains until Redis next rewrites the file. Links must therefore expire quickly and work once, and the Redis disk needs the same protection as the database.
+- If the worker stops at the wrong moment, an email can be sent twice.
+
+**Jobs.** A failed job is tried up to 3 times with growing delays (emails differ, see above). An invalid payload fails at once, because retrying cannot fix it. On shutdown the worker takes no new jobs and has 25 seconds to finish its current ones. A job may run more than once, so every processor must be safe to repeat.
 
 **Health.** `/api/health` ignores dependencies, so a database outage does not cause pointless restarts. `/api/health/ready` returns 503 when Postgres or Redis does not respond.
 
@@ -53,7 +60,7 @@ Start order in Docker Compose: Postgres is healthy, setup creates the roles, mig
 | Kind | Runs against | Command |
 |---|---|---|
 | Unit | Nothing external | `pnpm test` |
-| Integration | Real, temporary Postgres and Redis | `pnpm test:integration` |
+| Integration | Real, temporary Postgres, Redis and mail server | `pnpm test:integration` |
 | Browser | The full Docker Compose stack | `pnpm test:e2e` |
 
 CI runs all three on every pull request. It also starts the project from a fresh clone, and scans dependencies and git history for problems.

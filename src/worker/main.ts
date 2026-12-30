@@ -1,13 +1,15 @@
-import { EnvValidationError, getEnv, type Env } from "@/lib/env";
+import { EnvValidationError, parseWorkerEnv, type WorkerEnv } from "@/lib/env";
 import { createLogger } from "@/lib/logger";
+import { createSmtpSender } from "@/modules/email/sender";
+import { startEmailWorker } from "./email-worker";
 import { startSystemWorker } from "./system-worker";
 
 // Hosts usually force-stop a container after 30 seconds. Stop first, so the reason is logged.
 const SHUTDOWN_TIMEOUT_MS = 25_000;
 
-function loadEnv(): Env {
+function loadEnv(): WorkerEnv {
   try {
-    return getEnv();
+    return parseWorkerEnv(process.env);
   } catch (error) {
     if (!(error instanceof EnvValidationError)) throw error;
     console.error(error.message);
@@ -17,7 +19,14 @@ function loadEnv(): Env {
 
 const env = loadEnv();
 const logger = createLogger({ level: env.LOG_LEVEL }).child({ process: "worker" });
-const worker = startSystemWorker({ redisUrl: env.REDIS_URL, logger });
+const sender = createSmtpSender({
+  url: env.SMTP_URL,
+  from: env.EMAIL_FROM,
+  // Emails contain secret links. Only the local test inbox has no encryption.
+  requireTls: env.APP_ENV !== "local",
+});
+const shared = { redisUrl: env.REDIS_URL, logger };
+const workers = [startSystemWorker(shared), startEmailWorker({ ...shared, sender })];
 
 let stopping = false;
 
@@ -30,7 +39,8 @@ async function shutDown(signal: string): Promise<void> {
     process.exit(1);
   }, SHUTDOWN_TIMEOUT_MS).unref();
   try {
-    await worker.stop();
+    await Promise.all(workers.map((worker) => worker.stop()));
+    sender.close();
     logger.info("worker stopped");
   } catch (err) {
     logger.error("worker failed to stop cleanly", { err });
@@ -41,5 +51,5 @@ async function shutDown(signal: string): Promise<void> {
 process.on("SIGTERM", shutDown);
 process.on("SIGINT", shutDown);
 
-await worker.ready();
+await Promise.all(workers.map((worker) => worker.ready()));
 logger.info("worker ready");

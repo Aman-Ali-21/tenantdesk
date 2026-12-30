@@ -44,6 +44,11 @@ services:
       timeout: 3s
       retries: 30
 
+  # A test inbox: shows every email at http://localhost:8025 and delivers none of them.
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    ports: ["127.0.0.1:1025:1025", "127.0.0.1:8025:8025"]
+
   setup:
     <<: *app
     command: ["node", "dist/db-setup.mjs"]
@@ -83,7 +88,10 @@ services:
   worker:
     <<: *app
     command: ["node", "dist/worker.mjs"]
-    environment: *runtime-env
+    environment:
+      <<: *runtime-env
+      SMTP_URL: smtp://mailpit:1025
+      EMAIL_FROM: TenantDesk <no-reply@tenantdesk.localhost>
     # Longer than the worker's own 25-second limit for finishing its current jobs.
     stop_grace_period: 30s
     depends_on:

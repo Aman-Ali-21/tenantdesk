@@ -1,6 +1,6 @@
 # Phase 1 plan: sign-in, organisations, roles, isolation
 
-Status: approved by Aman on 2026-12-30, including D4 and D5 as recommended. **P1 is done. P2 is next.**
+Status: approved by Aman on 2026-12-30, including D4 and D5 as recommended. **P1 and P2 are done. P3 is next.**
 Covers F1, F2 and F3 of the [build guide](BUILD_GUIDE.md). Versions and library behaviour checked on 2026-12-30.
 
 ## 1. Goal
@@ -75,7 +75,7 @@ Outsiders get 404, so they cannot learn that an organisation exists. The last ow
 
 An email interface with two implementations: SMTP, and an in-memory fake for tests. Locally, emails go to Mailpit, a small inbox at a local address in Docker Compose. A real provider is only needed when deploying.
 
-The worker sends emails, so a slow mail server cannot delay a request or reveal whether an account exists. These jobs contain a secret link, so they are deleted from Redis as soon as they finish or finally fail, and are never logged.
+The worker sends emails, so a slow mail server cannot delay a request or reveal whether an account exists. These jobs contain a secret link, so they are deleted from Redis as soon as they finish or finally fail, and are never logged. Redis can still hold them in its history file for a while, see [Architecture](ARCHITECTURE.md).
 
 ### Requests
 
