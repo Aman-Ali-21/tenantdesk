@@ -17,6 +17,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:integration": "vitest run --config vitest.integration.config.ts",
+    "test:e2e": "playwright test",
     "db:generate": "drizzle-kit generate",
     "db:setup": "node --env-file-if-exists=.env --import tsx src/db/cli/setup.ts",
     "db:migrate": "node --env-file-if-exists=.env --import tsx src/db/cli/migrate.ts"
@@ -33,6 +34,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.1",
     "@tailwindcss/postcss": "4.3.5",
     "@testcontainers/postgresql": "12.2.4",
     "@testcontainers/redis": "12.2.4",

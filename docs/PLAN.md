@@ -1,6 +1,6 @@
 # TenantDesk: Phase 0 plan
 
-Status: approved by Aman on 2026-12-29. **T1 to T6 are done. T7 (CI) is next** and needs the GitHub repo (D3).
+Status: approved by Aman on 2026-12-29. **T1 to T7 are done. T8 (deploy) is next** and needs a host (D2).
 Source: *Project 1: Multi-tenant AI Support Desk, Build Guide* ("the guide"). Versions checked on 2026-12-29.
 
 ## 1. Goal
@@ -29,7 +29,7 @@ Phase 0 passes when all of these are true:
 |---|---|---|
 | D1 | **Decided: Docker Desktop, installed 2026-12-29.** Originally: how will Docker run on this PC? The PC has 7.9 GB RAM, 20.5 GB free disk, and WSL 2 with Ubuntu. | Docker Desktop, because Testcontainers can then run directly from Windows. Memory and disk are tight, so free some disk first. Alternative: Docker Engine inside Ubuntu, which is lighter but means working inside WSL. |
 | D2 | **Where will it be deployed?** The worker must run continuously, so a host that only runs short-lived functions is not enough. | One host that runs containers, using the same image for web and worker. Current prices and free limits still need checking before choosing. |
-| D3 | **Which GitHub repo?** The `gh` command-line tool is not installed either. | Create an empty `tenantdesk` repo and share its URL. Install `gh` if the agent should create the issues and pull requests. |
+| D3 | **Decided:** [Aman-Ali-21/tenantdesk](https://github.com/Aman-Ali-21/tenantdesk), public. | `gh` is not installed, so Aman opens pull requests from a link. |
 
 T1 and T2 need none of these. T3 to T6 need D1, T7 needs D3 and T8 needs D2.
 
