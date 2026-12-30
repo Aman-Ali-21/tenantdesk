@@ -4,7 +4,7 @@
 
 A multi-tenant AI support desk. A company uploads its documents, customers chat with an AI that answers only from those documents with citations, and unsure cases go to a human.
 
-**Status:** the foundation is ready (Phase 0). There are no product features yet, and it is not deployed.
+**Status:** the foundation is ready (Phase 0), and sign-in works through the API but has no pages yet (Phase 1). It is not deployed.
 
 ## Run everything
 
@@ -33,6 +33,7 @@ Run `pnpm dev:worker` in a second terminal. Startup stops with a list of problem
 
 | Endpoint | Meaning |
 |---|---|
+| `/api/auth/*` | Sign-up, email confirmation, sign-in, sign-out and password reset |
 | `GET /api/health` | The web process is running |
 | `GET /api/health/ready` | Postgres and Redis also respond; returns 503 if not |
 

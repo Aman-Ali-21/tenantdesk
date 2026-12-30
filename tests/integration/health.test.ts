@@ -14,6 +14,9 @@ beforeAll(async () => {
   vi.stubEnv("APP_ENV", "local");
   vi.stubEnv("DATABASE_URL", postgres.getConnectionUri());
   vi.stubEnv("REDIS_URL", redis.getConnectionUrl());
+  vi.stubEnv("BETTER_AUTH_SECRET", "test-secret-that-is-long-enough-to-use");
+  vi.stubEnv("APP_URL", "http://localhost:3000");
+  vi.stubEnv("CLIENT_IP_HEADER", "x-forwarded-for");
 });
 
 afterAll(async () => {

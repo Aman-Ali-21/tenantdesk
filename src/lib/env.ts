@@ -17,15 +17,33 @@ const emailFrom = z
   });
 
 /** Web and worker. They never receive the owner or admin database URLs. */
-const envSchema = z.object({
+const sharedEnvSchema = z.object({
   APP_ENV: appEnv,
   LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),
   DATABASE_URL: postgresUrl,
   REDIS_URL: redisUrl,
 });
 
+/** Only the web process signs people in, so only it receives the secret behind session cookies. */
+const envSchema = sharedEnvSchema
+  .extend({
+    BETTER_AUTH_SECRET: z.string().min(32, { error: "must have at least 32 characters" }),
+    APP_URL: z
+      .url({ protocol: /^https?$/, error: "must be an http:// or https:// URL" })
+      .refine((url) => new URL(url).href === `${new URL(url).origin}/`, {
+        error: "must not contain a path",
+        abort: true,
+      })
+      .transform((url) => new URL(url).origin),
+    CLIENT_IP_HEADER: z.string().regex(/^[a-z0-9-]+$/i, { error: "must be a header name" }),
+  })
+  .refine((env) => env.APP_ENV === "local" || env.APP_URL.startsWith("https://"), {
+    path: ["APP_URL"],
+    error: "must use https outside APP_ENV=local",
+  });
+
 /** Only the worker sends emails, so only it receives the mail server's credentials. */
-const workerEnvSchema = envSchema.extend({
+const workerEnvSchema = sharedEnvSchema.extend({
   SMTP_URL: smtpUrl,
   EMAIL_FROM: emailFrom,
 });

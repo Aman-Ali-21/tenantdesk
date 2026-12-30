@@ -23,6 +23,8 @@
     "db:migrate": "node --env-file-if-exists=.env --import tsx src/db/cli/migrate.ts"
   },
   "dependencies": {
+    "@better-auth/drizzle-adapter": "1.7.32",
+    "better-auth": "1.7.32",
     "bullmq": "6.9.6",
     "drizzle-orm": "0.45.4",
     "ioredis": "6.2.0",

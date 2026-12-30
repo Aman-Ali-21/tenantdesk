@@ -299,6 +299,6 @@ describe("every table with org_id, now and in future", () => {
          order by relname`,
       ),
     );
-    expect(rows.map((row) => row.name)).toEqual(["users"]);
+    expect(rows.map((row) => row.name)).toEqual(["accounts", "sessions", "users", "verifications"]);
   });
 });

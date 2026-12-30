@@ -5,6 +5,9 @@ const valid = {
   APP_ENV: "production",
   DATABASE_URL: "postgres://app:s3cret-db@db.internal:5432/tenantdesk",
   REDIS_URL: "rediss://default:s3cret-redis@redis.internal:6379",
+  BETTER_AUTH_SECRET: "s3cret-auth-value-of-32-characters",
+  APP_URL: "https://app.example.com",
+  CLIENT_IP_HEADER: "x-real-ip",
 };
 
 function failureFor(source: Record<string, string | undefined>): string {
@@ -22,7 +25,14 @@ describe("parseEnv", () => {
     expect(parseEnv(valid)).toEqual({ ...valid, LOG_LEVEL: "info" });
   });
 
-  it.each(["APP_ENV", "DATABASE_URL", "REDIS_URL"])("names %s when it is missing", (name) => {
+  it.each([
+    "APP_ENV",
+    "DATABASE_URL",
+    "REDIS_URL",
+    "BETTER_AUTH_SECRET",
+    "APP_URL",
+    "CLIENT_IP_HEADER",
+  ])("names %s when it is missing", (name) => {
     expect(failureFor({ ...valid, [name]: undefined })).toContain(name);
   });
 
@@ -39,16 +49,22 @@ describe("parseEnv", () => {
     ["DATABASE_URL", "mysql://root:hunter2@db/app"],
     ["DATABASE_URL", "hunter2 is not a url"],
     ["REDIS_URL", "http://:hunter2@redis"],
+    ["BETTER_AUTH_SECRET", "hunter2-too-short"],
+    ["APP_URL", "ftp://hunter2.example.com"],
+    ["APP_URL", "https://example.com/hunter2"],
+    ["APP_URL", "http://hunter2.example.com"],
+    ["CLIENT_IP_HEADER", "hunter2: header"],
   ])("names %s without printing its invalid value", (name, value) => {
     const message = failureFor({ ...valid, [name]: value });
     expect(message).toContain(name);
     expect(message).not.toContain("hunter2");
   });
 
-  it.each(["DATABASE_URL", "REDIS_URL"])("rejects the local password in %s when deployed", (name) => {
+  it.each(["DATABASE_URL", "REDIS_URL", "BETTER_AUTH_SECRET"])("rejects the local password in %s when deployed", (name) => {
     const local = {
       DATABASE_URL: "postgres://tenantdesk_app:tenantdesk_local@db:5432/tenantdesk",
       REDIS_URL: "redis://:tenantdesk_local@redis:6379",
+      BETTER_AUTH_SECRET: "tenantdesk_local_secret_for_development",
     }[name];
     const message = failureFor({ ...valid, [name]: local });
     expect(message).toContain(name);
@@ -57,9 +73,16 @@ describe("parseEnv", () => {
   });
 });
 
+it("allows plain http only for local development", () => {
+  const local = { ...valid, APP_ENV: "local", APP_URL: "http://localhost:3000/" };
+  expect(parseEnv(local).APP_URL).toBe("http://localhost:3000");
+});
+
 describe("parseWorkerEnv", () => {
   const worker = {
-    ...valid,
+    APP_ENV: valid.APP_ENV,
+    DATABASE_URL: valid.DATABASE_URL,
+    REDIS_URL: valid.REDIS_URL,
     SMTP_URL: "smtps://user:pass@mail.example.com",
     EMAIL_FROM: "TenantDesk <no-reply@example.com>",
   };
@@ -80,7 +103,9 @@ describe("parseWorkerEnv", () => {
     expect(() => parseWorkerEnv({ ...worker, [name]: value })).toThrow(name);
   });
 
-  it("keeps mail server credentials out of the web process", () => {
-    expect(parseEnv(worker)).not.toHaveProperty("SMTP_URL");
+  it("keeps each process to its own secrets", () => {
+    const both = { ...valid, ...worker };
+    expect(parseEnv(both)).not.toHaveProperty("SMTP_URL");
+    expect(parseWorkerEnv(both)).not.toHaveProperty("BETTER_AUTH_SECRET");
   });
 });

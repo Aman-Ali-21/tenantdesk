@@ -1,6 +1,6 @@
 # Phase 1 plan: sign-in, organisations, roles, isolation
 
-Status: approved by Aman on 2026-12-30, including D4 and D5 as recommended. **P1 and P2 are done. P3 is next.**
+Status: approved by Aman on 2026-12-30, including D4 and D5 as recommended. **P1 to P3 are done. P4 is next.**
 Covers F1, F2 and F3 of the [build guide](BUILD_GUIDE.md). Versions and library behaviour checked on 2026-12-30.
 
 ## 1. Goal
@@ -87,7 +87,7 @@ The worker sends emails, so a slow mail server cannot delay a request or reveal 
 
 | Table | Key columns | Notes |
 |---|---|---|
-| `users`, `sessions`, `accounts`, `verifications` | As Better Auth requires | Not tenant data, so no `org_id`. `users` came with P1; the others come with P3 |
+| `users`, `sessions`, `accounts`, `verifications` | As Better Auth requires | Not tenant data, so no `org_id`. `users` came with P1, the others with P3 |
 | `organisations` | `id`, `name`, `slug` unique, `plan`, `monthly_cap_cents` | As in the guide. The cap starts at 0, which blocks AI spending until Phase 3 sets a default |
 | `memberships` | `org_id`, `user_id`, `role` | Unique pair; role is `owner` or `agent` |
 | `invites` | `org_id`, `email`, `role`, `token_hash`, `expires_at`, `used_at`, `created_by` | `role` and `created_by` are additions: without a role, an invite cannot say what the person becomes |

@@ -7,6 +7,7 @@ describe("renderEmail", () => {
   it.each([
     { template: "verify-email", to: "a@example.com", url },
     { template: "reset-password", to: "a@example.com", url },
+    { template: "account-exists", to: "a@example.com", url },
     { template: "invite", to: "a@example.com", url, organisation: "Acme" },
   ] as const)("puts the link in the $template email", (job) => {
     const email = renderEmail(job);

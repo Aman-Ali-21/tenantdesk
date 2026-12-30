@@ -10,6 +10,7 @@ const base = {
 export const emailJobSchema = z.discriminatedUnion("template", [
   z.object({ ...base, template: z.literal("verify-email") }),
   z.object({ ...base, template: z.literal("reset-password") }),
+  z.object({ ...base, template: z.literal("account-exists") }),
   z.object({ ...base, template: z.literal("invite"), organisation: z.string().min(1) }),
 ]);
 export type EmailJob = z.infer<typeof emailJobSchema>;
@@ -31,6 +32,13 @@ export function renderEmail(job: EmailJob): Email {
       return write(job, "Reset your password", "Open this link to choose a new password:", [
         "If you did not ask for this, ignore this email. Your password has not changed.",
       ]);
+    case "account-exists":
+      return write(
+        job,
+        "You already have a TenantDesk account",
+        "Someone tried to create an account with your email address, but you already have one. If you forgot your password, open this link:",
+        ["If this was not you, ignore this email. Nothing has changed."],
+      );
     case "invite": {
       const name = singleLine(job.organisation);
       return write(

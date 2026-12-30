@@ -13,7 +13,7 @@ flowchart LR
   migrate[Migrate, runs once] -->|tenantdesk_owner| postgres
 ```
 
-The worker is given the `tenantdesk_app` database URL but does not query Postgres yet. It can send emails, but no product code adds jobs yet. File storage and the AI provider arrive in Phases 2 and 3.
+The worker is given the `tenantdesk_app` database URL but does not query Postgres yet. It sends the emails that sign-up and password reset ask for. File storage and the AI provider arrive in Phases 2 and 3.
 
 ## Processes
 
@@ -26,9 +26,9 @@ Start order in Docker Compose: Postgres is healthy, setup creates the roles, mig
 | Folder | Holds | Rule |
 |---|---|---|
 | `src/app` | Pages and routes | Routes stay thin: authenticate, validate, call a service, map errors |
-| `src/modules` | Business logic, one folder per area | Each module exposes a service |
+| `src/modules` | Business logic, one folder per area | Each module exposes a service. Only `auth` may use the sign-in tables |
 | `src/db` | Schema, migrations, roles, connection, tenant transactions | Only `client.ts` creates the app's connection pool |
-| `src/lib` | Environment, logging, errors, Redis, system queue | No business logic |
+| `src/lib` | Environment, logging, errors, Redis, rate limits, system queue | No business logic |
 | `src/worker` | Job processing | Payloads are validated again before use |
 
 ## Behaviour worth knowing
@@ -44,6 +44,10 @@ Start order in Docker Compose: Postgres is healthy, setup creates the roles, mig
 **Tenant isolation.** All access to tenant tables goes through `withTenant` in `src/db/tenant.ts`. Repositories filter by organisation, and Postgres row-level security checks again. To add a tenant table, give it `org_id`, an index that starts with it, and `orgPolicy` from `src/db/schema.ts`. See [ADR 4](adr/0004-tenant-isolation.md).
 
 **Redis.** Web and worker need opposite behaviour in an outage. Web requests fail quickly. The worker waits and reconnects. That is why `src/lib/redis.ts` has two ways to connect.
+
+**Sign-in.** Better Auth handles accounts and sessions at `/api/auth`. Server code calls `requireUser` from `src/modules/auth/session.ts`, which checks the database every time, so signing out takes effect at once. Its error responses have their own format, `{ code, message }`. See [ADR 5](adr/0005-better-auth-for-identity.md).
+
+**Rate limits.** `src/lib/rate-limit.ts` counts in Redis. Sign-in, sign-up and email requests are limited per IP address and per email address.
 
 **Email.** Only the worker sends emails, and only it has the mail server's credentials. Outside local development the connection must be encrypted. Emails contain secret links, so:
 

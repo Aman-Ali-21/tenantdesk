@@ -1,5 +1,7 @@
 import { Queue } from "bullmq";
 import type { Redis } from "ioredis";
+import { getLogger } from "@/lib/logger";
+import { getRedis } from "@/lib/redis";
 import { emailJobSchema, type EmailJob } from "./messages";
 
 export const EMAIL_QUEUE = "email";
@@ -29,4 +31,16 @@ export function createEmailQueue(
     enqueueEmail: async (job: EmailJob) => queue.add(job.template, emailJobSchema.parse(job)),
     close: () => queue.close(),
   };
+}
+
+// Stored globally because Next.js reloads modules during development.
+const globalStore = globalThis as typeof globalThis & {
+  tenantdeskEmailQueue?: ReturnType<typeof createEmailQueue>;
+};
+
+export function getEmailQueue() {
+  globalStore.tenantdeskEmailQueue ??= createEmailQueue(getRedis(), {
+    onError: (err) => getLogger().warn("email queue error", { err }),
+  });
+  return globalStore.tenantdeskEmailQueue;
 }
