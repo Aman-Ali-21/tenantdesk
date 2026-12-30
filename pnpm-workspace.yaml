@@ -1,0 +1,8 @@
+# None of these packages need their install scripts here: prebuilt binaries or
+# plain JavaScript are used instead. Listing them keeps installs strict.
+allowBuilds:
+  cpu-features: false
+  esbuild: false
+  msgpackr-extract: false
+  protobufjs: false
+  ssh2: false
