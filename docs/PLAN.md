@@ -1,6 +1,6 @@
 # TenantDesk: Phase 0 plan
 
-Status: approved by Aman on 2026-12-29. **T1 to T7 and T9 are done. T8 (deploy) is postponed** by Aman until the end of the project. The [Phase 1 plan](PLAN-PHASE-1.md) is waiting for approval.
+Status: approved by Aman on 2026-12-29. **T1 to T7 and T9 are done. T8 (deploy) is postponed** by Aman until the end of the project. Work continues in the [Phase 1 plan](PLAN-PHASE-1.md).
 Source: *Project 1: Multi-tenant AI Support Desk, Build Guide* ("the guide"). Versions checked on 2026-12-29.
 
 ## 1. Goal

@@ -1,6 +1,6 @@
 # Phase 1 plan: sign-in, organisations, roles, isolation
 
-Status: **waiting for Aman's approval.** No Phase 1 code has been written.
+Status: approved by Aman on 2026-12-30, including D4 and D5 as recommended. **P1 is done. P2 is next.**
 Covers F1, F2 and F3 of the [build guide](BUILD_GUIDE.md). Versions and library behaviour checked on 2026-12-30.
 
 ## 1. Goal
@@ -20,9 +20,9 @@ A person can sign up, create an organisation and invite a colleague. Nobody can 
 | B7 | No future tenant table can miss its protection | Test that reads the database catalogue: every table with `org_id` must have row-level security, a policy and an index |
 | B8 | Sign up, create organisation, invite and accept work in a browser at 360 px and with a keyboard | Playwright |
 
-## 2. Decisions needed from Aman
+## 2. Decisions made by Aman
 
-| # | Question | Recommendation |
+| # | Question | Decision |
 |---|---|---|
 | D4 | **Must people confirm their email before signing in?** The guide does not say. | Yes. Otherwise anyone can register with someone else's address. It also lets sign-up give the same answer for new and existing emails, so nobody can probe who has an account. |
 | D5 | **How does the API know which organisation a request is about?** The guide puts it in the path for invites only. For documents, conversations and metrics it does not say, and a person can belong to several organisations. | Put it in the path everywhere, for example `/api/orgs/:orgId/documents`. This changes the guide's API paths, but two open tabs can never act on the wrong organisation. |
@@ -87,8 +87,8 @@ The worker sends emails, so a slow mail server cannot delay a request or reveal 
 
 | Table | Key columns | Notes |
 |---|---|---|
-| `users`, `sessions`, `accounts`, `verifications` | As Better Auth requires | Not tenant data, so no `org_id` |
-| `organisations` | `id`, `name`, `slug` unique, `plan`, `monthly_cap_cents` | As in the guide |
+| `users`, `sessions`, `accounts`, `verifications` | As Better Auth requires | Not tenant data, so no `org_id`. `users` came with P1; the others come with P3 |
+| `organisations` | `id`, `name`, `slug` unique, `plan`, `monthly_cap_cents` | As in the guide. The cap starts at 0, which blocks AI spending until Phase 3 sets a default |
 | `memberships` | `org_id`, `user_id`, `role` | Unique pair; role is `owner` or `agent` |
 | `invites` | `org_id`, `email`, `role`, `token_hash`, `expires_at`, `used_at`, `created_by` | `role` and `created_by` are additions: without a role, an invite cannot say what the person becomes |
 
@@ -137,4 +137,4 @@ New dependencies: `better-auth` and its Drizzle adapter (sign-in), `nodemailer` 
 
 ## 8. Approval
 
-Approving this plan, with answers to D4 and D5, starts **P1 only**.
+Approved on 2026-12-30.

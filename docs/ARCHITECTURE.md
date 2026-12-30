@@ -1,6 +1,6 @@
 # Architecture
 
-What exists today, at the end of Phase 0. The [build guide](BUILD_GUIDE.md) describes the full product.
+What exists today, during Phase 1. The [build guide](BUILD_GUIDE.md) describes the full product.
 
 ```mermaid
 flowchart LR
@@ -26,7 +26,7 @@ Start order in Docker Compose: Postgres is healthy, setup creates the roles, mig
 |---|---|---|
 | `src/app` | Pages and routes | Routes stay thin: authenticate, validate, call a service, map errors |
 | `src/modules` | Business logic, one folder per area | Each module exposes a service |
-| `src/db` | Schema, migrations, roles, connection | Only `client.ts` creates the app's connection pool |
+| `src/db` | Schema, migrations, roles, connection, tenant transactions | Only `client.ts` creates the app's connection pool |
 | `src/lib` | Environment, logging, errors, Redis, queue | No business logic |
 | `src/worker` | Job processing | Payloads are validated again before use |
 
@@ -39,6 +39,8 @@ Start order in Docker Compose: Postgres is healthy, setup creates the roles, mig
 **Errors.** Expected failures are `AppError`, whose message is safe to show. Anything else becomes a generic 500. The response carries a `requestId` that matches the log.
 
 **Database.** Web and worker cannot create tables or switch off row-level security. See [ADR 2](adr/0002-separate-database-roles.md). Migrations take a lock, so two deployments cannot apply the same one twice.
+
+**Tenant isolation.** All access to tenant tables goes through `withTenant` in `src/db/tenant.ts`. Repositories filter by organisation, and Postgres row-level security checks again. To add a tenant table, give it `org_id`, an index that starts with it, and `orgPolicy` from `src/db/schema.ts`. See [ADR 4](adr/0004-tenant-isolation.md).
 
 **Redis.** Web and worker need opposite behaviour in an outage. Web requests fail quickly. The worker waits and reconnects. That is why `src/lib/redis.ts` has two ways to connect.
 
