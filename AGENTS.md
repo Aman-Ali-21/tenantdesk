@@ -1,6 +1,6 @@
 # Instructions for coding agents
 
-Read `docs/BUILD_GUIDE.md` (the source of truth) and `docs/PLAN.md` before changing code.
+Read `docs/BUILD_GUIDE.md` (the source of truth), `docs/ARCHITECTURE.md` and the current phase plan in `docs/` before changing code.
 
 ## Workflow
 

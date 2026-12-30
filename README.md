@@ -69,4 +69,4 @@ Web and worker connect as `tenantdesk_app`, which owns no tables and cannot bypa
 - [Build guide](docs/BUILD_GUIDE.md): requirements and standards
 - [Architecture](docs/ARCHITECTURE.md): how it works today
 - [Decision records](docs/adr/): why it is built this way
-- [Plan](docs/PLAN.md): current phase, tasks and open decisions
+- [Phase 0 plan](docs/PLAN.md) and [Phase 1 plan](docs/PLAN-PHASE-1.md): tasks and open decisions
